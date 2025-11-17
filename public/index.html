@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Simulador de Colas - Hotel Oasis de la Colina</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- MathJax para renderizar fórmulas matemáticas -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🏨 Simulador de Colas - Hotel Oasis de la Colina</h1>
+            <p>Sistema de simulación de colas de espera en recepción</p>
+            <p class="subtitle">Modelo FIFO - Llegadas Exponenciales - Servicios Uniformes</p>
+        </header>
+
+        <!-- Control Panel -->
+        <section class="control-panel">
+            <h2>Panel de Control</h2>
+            <div class="controls">
+                <div class="control-group">
+                    <label for="numDesks">Número de Escritorios:</label>
+                    <input type="number" id="numDesks" min="1" max="10" value="3">
+                </div>
+
+                <div class="control-group">
+                    <label for="arrivalRate">Tasa de Llegada (λ - lambda):</label>
+                    <input type="number" id="arrivalRate" min="0.1" max="5" step="0.1" value="0.5">
+                    <small>Clientes por minuto</small>
+                </div>
+
+                <div class="control-group">
+                    <label for="serviceMin">Tiempo de Servicio Mínimo (a):</label>
+                    <input type="number" id="serviceMin" min="0.5" max="10" step="0.5" value="2">
+                    <small>Minutos</small>
+                </div>
+
+                <div class="control-group">
+                    <label for="serviceMax">Tiempo de Servicio Máximo (b):</label>
+                    <input type="number" id="serviceMax" min="1" max="20" step="0.5" value="5">
+                    <small>Minutos</small>
+                </div>
+
+                <div class="control-group">
+                    <label for="simulationTime">Tiempo de Simulación (minutos):</label>
+                    <input type="number" id="simulationTime" min="10" max="1440" value="480">
+                </div>
+
+                <div class="button-group">
+                    <button id="startBtn" class="btn btn-primary">Iniciar Simulación</button>
+                    <button id="resetBtn" class="btn btn-secondary">Reiniciar</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Status Panel -->
+            <section class="status-panel">
+                <h2>Estado Actual</h2>
+                <div class="status-grid">
+                    <div class="status-card">
+                        <h3>Tiempo de Simulación</h3>
+                        <p class="status-value" id="currentTime">0.00 min</p>
+                    </div>
+                    <div class="status-card">
+                        <h3>Clientes en Cola</h3>
+                        <p class="status-value" id="queueLength">0</p>
+                    </div>
+                    <div class="status-card">
+                        <h3>Escritorios Ocupados</h3>
+                        <p class="status-value" id="busyDesks">0 / 3</p>
+                    </div>
+                    <div class="status-card">
+                        <h3>Clientes Atendidos</h3>
+                        <p class="status-value" id="totalServed">0</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Desks Visualization -->
+            <section class="desks-section">
+                <h2>Estado de Escritorios</h2>
+                <div class="desks-container" id="desksContainer">
+                    <!-- Se llenará dinámicamente -->
+                </div>
+            </section>
+
+            <!-- Statistics -->
+            <section class="statistics-section">
+                <h2>Estadísticas</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h4>Tiempo Promedio de Espera</h4>
+                        <p class="stat-value" id="avgWaitTime">-</p>
+                        <span class="unit">minutos</span>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Tiempo Promedio de Servicio</h4>
+                        <p class="stat-value" id="avgServiceTime">-</p>
+                        <span class="unit">minutos</span>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Tiempo Total Promedio</h4>
+                        <p class="stat-value" id="avgTotalTime">-</p>
+                        <span class="unit">minutos</span>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Utilización del Servidor</h4>
+                        <p class="stat-value" id="serverUtilization">-</p>
+                        <span class="unit">%</span>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Máximo Tiempo de Espera</h4>
+                        <p class="stat-value" id="maxWaitTime">-</p>
+                        <span class="unit">minutos</span>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Mínimo Tiempo de Espera</h4>
+                        <p class="stat-value" id="minWaitTime">-</p>
+                        <span class="unit">minutos</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Formulas Section -->
+            <section class="formulas-section">
+                <h2>Modelo Matemático</h2>
+                <div class="formula-card">
+                    <h3>Distribución Exponencial (Llegadas)</h3>
+                    <div class="formula-scroll">
+                        <p class="formula">$$T = -\frac{1}{\lambda} \ln(U)$$</p>
+                    </div>
+                    <p class="formula-desc">Donde <strong>λ</strong> es la tasa de llegada y <strong>U</strong> es un número aleatorio uniforme [0,1]</p>
+                </div>
+                <div class="formula-card">
+                    <h3>Distribución Uniforme (Servicio)</h3>
+                    <div class="formula-scroll">
+                        <p class="formula">$$S = a + (b - a) \cdot U$$</p>
+                    </div>
+                    <p class="formula-desc">Donde <strong>a</strong> es el límite inferior, <strong>b</strong> es el límite superior y <strong>U</strong> es un número aleatorio uniforme [0,1]</p>
+                </div>
+                <div class="formula-card">
+                    <h3>Utilización del Servidor</h3>
+                    <div class="formula-scroll">
+                        <p class="formula">$$\rho = \frac{\text{Tiempo Total de Servicio}}{\text{Tiempo de Simulación} \times \text{Número de Servidores}} \times 100\%$$</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Detailed Table -->
+            <section class="table-section">
+                <h2>Tabla Detallada de Clientes</h2>
+                <div class="table-container">
+                    <table id="clientsTable">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Tiempo Llegada</th>
+                                <th>Tiempo Inicio Servicio</th>
+                                <th>Tiempo Servicio</th>
+                                <th>Tiempo Fin Servicio</th>
+                                <th>Tiempo Espera</th>
+                                <th>Tiempo Total en Sistema</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientsTableBody">
+                            <tr>
+                                <td colspan="7" class="no-data">
+                                    <div style="padding: 20px; text-align: center;">
+                                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6c757d" stroke-width="2" style="margin-bottom: 10px;">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <path d="M12 6v6l4 2"></path>
+                                        </svg>
+                                        <p style="margin: 10px 0; font-size: 1.1em; color: #495057; font-weight: 600;">Esperando ejecución de simulación</p>
+                                        <small style="color: #6c757d;">Haz clic en "Iniciar Simulación" para comenzar</small>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <!-- Controles de Paginación -->
+                    <div id="paginationControls" class="pagination-container" style="display: none;">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Queue Visualization -->
+            <section class="queue-section">
+                <h2>Cola de Espera</h2>
+                <div class="queue-visualization" id="queueVisualization">
+                    <div class="queue-empty">Ningún cliente esperando</div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 Hotel Oasis de la Colina - Sistema de Simulación de Colas</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: hotel-queue-simulator
+    env: node
+    plan: free
+    rootDir: .
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeploy: true
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production

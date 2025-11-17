@@ -1,0 +1,17 @@
+{
+  "name": "hotel-queue-simulator",
+  "version": "1.0.0",
+  "description": "Simulador de colas para Hotel Oasis de la Colina",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
