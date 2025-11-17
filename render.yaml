@@ -1,13 +1,8 @@
 services:
   - type: web
-    name: hotel-queue-simulator
+    name: simulador-de-colas
     env: node
-    plan: free
-    rootDir: .
-    buildCommand: npm install
+    buildCommand: npm ci || npm install
     startCommand: npm start
     autoDeploy: true
     healthCheckPath: /
-    envVars:
-      - key: NODE_ENV
-        value: production

@@ -70,19 +70,17 @@ npm start
 
 Accede a la aplicación en `http://localhost:3000`
 
-### Despliegue en la Nube (Render)
+### Despliegue en la Nube (Render, Web Service)
 
-1. Crea un repositorio en GitHub (ya creado: `https://github.com/RuzoE/Simulador-de-Colas`).
-2. Asegúrate de que el archivo `render.yaml` esté en la raíz (ya incluido).
-3. Entra a https://render.com → New → Blueprint → pega la URL del repo.
-4. Render detectará `render.yaml` y creará el servicio.
-5. Espera el build y obtendrás una URL pública para compartir.
+1. Ve a https://render.com → New → Web Service → Conecta tu repo `https://github.com/RuzoE/Simulador-de-Colas`.
+2. Configura:
+  - Build Command: `npm install`
+  - Start Command: `npm start`
+  - Auto-Deploy: Yes
+3. Render asigna `PORT` automáticamente (el servidor ya usa `process.env.PORT`).
+4. Espera el build y copia la URL pública.
 
-Variables/Config usadas:
-```
-PORT: asignado automáticamente por Render
-NODE_ENV: production
-```
+Nota: No es necesario `render.yaml` si ya tienes el servicio creado manualmente.
 
 ### Despliegue Alternativo (Railway)
 1. Ve a https://railway.app → New Project → Deploy from GitHub.
